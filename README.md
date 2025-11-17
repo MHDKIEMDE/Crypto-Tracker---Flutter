@@ -107,7 +107,7 @@ Application Flutter de suivi des cryptomonnaies, avec statistiques globales, éc
 
    ```bash
    git clone <url-du-repo>
-   cd mhd
+   cd Crypto-Tracker
    ```
 
 2. **Installer les dépendances Flutter**
