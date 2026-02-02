@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../models/crypto_prediction.dart';
-import '../services/auth_service.dart';
 import '../services/prediction_service.dart';
+import '../services/auth_service.dart';
 import 'auth/login_screen.dart';
-import 'app_screens.dart';
+import 'crypto_tracker_page.dart';
 
 class AdviceScreen extends StatefulWidget {
   final Function(bool) toggleTheme;
@@ -43,6 +43,17 @@ class _AdviceScreenState extends State<AdviceScreen> {
           );
         }
       });
+    }
+  }
+
+  Future<void> _handleLogout() async {
+    await AuthService.logout();
+    if (mounted) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (context) => CryptoTrackerPage(toggleTheme: widget.toggleTheme),
+        ),
+      );
     }
   }
 
@@ -112,16 +123,6 @@ class _AdviceScreenState extends State<AdviceScreen> {
     }
   }
 
-  Future<void> _handleLogout() async {
-    await AuthService.logout();
-    if (mounted) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) => CryptoTrackerApp(toggleTheme: widget.toggleTheme),
-        ),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {

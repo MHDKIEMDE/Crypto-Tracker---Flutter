@@ -10,6 +10,7 @@ class CryptoItem {
   final double change;
   final Color iconColor;
   final bool isPositive;
+  final String? imageUrl;
 
   CryptoItem({
     required this.id,
@@ -21,6 +22,7 @@ class CryptoItem {
     required this.change,
     required this.iconColor,
     this.isPositive = false,
+    this.imageUrl,
   });
 }
 

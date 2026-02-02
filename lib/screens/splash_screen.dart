@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../main.dart';
+import 'crypto_tracker_page.dart';
 
 class SplashScreen extends StatefulWidget {
   final Function(bool) toggleTheme;
@@ -44,7 +44,7 @@ class _SplashScreenState extends State<SplashScreen>
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
             builder: (context) =>
-                CryptoTrackerApp(toggleTheme: widget.toggleTheme),
+                CryptoTrackerPage(toggleTheme: widget.toggleTheme),
           ),
         );
       }

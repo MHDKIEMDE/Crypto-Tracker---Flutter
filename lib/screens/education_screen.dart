@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import '../services/auth_service.dart';
+import 'advanced_courses_screen.dart';
+import 'auth/login_screen.dart';
 
 class EducationScreen extends StatefulWidget {
-  const EducationScreen({super.key});
+  final Function(bool)? toggleTheme;
+  
+  const EducationScreen({super.key, this.toggleTheme});
 
   @override
   State<EducationScreen> createState() => _EducationScreenState();
@@ -14,7 +19,7 @@ class _EducationScreenState extends State<EducationScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
   }
 
   @override
@@ -35,6 +40,37 @@ class _EducationScreenState extends State<EducationScreen>
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         iconTheme: const IconThemeData(color: Colors.white),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.school),
+            tooltip: 'Cours avancés',
+            onPressed: () async {
+              final isLoggedIn = await AuthService.isLoggedIn();
+              if (!mounted) return;
+              if (isLoggedIn) {
+                if (widget.toggleTheme != null) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => AdvancedCoursesScreen(
+                        toggleTheme: widget.toggleTheme!,
+                      ),
+                    ),
+                  );
+                }
+              } else {
+                if (widget.toggleTheme != null) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => LoginScreen(toggleTheme: widget.toggleTheme!),
+                    ),
+                  );
+                }
+              }
+            },
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           labelColor: Colors.white,
@@ -44,6 +80,7 @@ class _EducationScreenState extends State<EducationScreen>
             Tab(text: 'Contenu'),
             Tab(text: 'Glossaire'),
             Tab(text: 'Quiz'),
+            Tab(text: 'Sécurité'),
           ],
         ),
       ),
@@ -53,6 +90,7 @@ class _EducationScreenState extends State<EducationScreen>
           _buildContentTab(isDark),
           _buildGlossaryTab(isDark),
           _buildQuizTab(isDark),
+          _buildSecurityTab(isDark),
         ],
       ),
     );
@@ -64,6 +102,8 @@ class _EducationScreenState extends State<EducationScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _buildAdvancedCoursesPromo(isDark, widget.toggleTheme),
+          const SizedBox(height: 20),
           _buildEducationSection(
             context,
             'Qu\'est-ce qu\'une cryptomonnaie ?',
@@ -417,6 +457,463 @@ class _EducationScreenState extends State<EducationScreen>
               fontSize: 14,
               color: isDark ? Colors.white70 : Colors.teal[800],
               height: 1.6,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSecurityTab(bool isDark) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // En-tête
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.red.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: Colors.red.withOpacity(0.3),
+                width: 2,
+              ),
+            ),
+            child: Column(
+              children: [
+                Icon(Icons.security, size: 48, color: Colors.red[700]),
+                const SizedBox(height: 12),
+                Text(
+                  'Sécurité des Cryptomonnaies',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.red[700],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Protégez vos cryptomonnaies avec ces conseils essentiels',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: isDark ? Colors.white70 : Colors.grey[700],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          // Phishing
+          _buildSecuritySection(
+            context,
+            '🛡️ Protection contre le Phishing',
+            'Le phishing est une technique utilisée par les escrocs pour voler vos informations personnelles et vos cryptomonnaies.',
+            [
+              'Vérifiez toujours l\'URL du site web avant de vous connecter',
+              'Ne cliquez jamais sur des liens suspects dans vos emails',
+              'Les vraies plateformes ne vous demanderont JAMAIS vos clés privées',
+              'Méfiez-vous des offres "trop belles pour être vraies"',
+              'Utilisez des signets (favoris) pour accéder aux sites officiels',
+              'Vérifiez l\'adresse email de l\'expéditeur',
+            ],
+            '⚠️ Règle d\'or : Si quelque chose semble suspect, c\'est probablement une arnaque !',
+            Colors.red,
+            Icons.warning,
+          ),
+          const SizedBox(height: 20),
+          // Wallets
+          _buildSecuritySection(
+            context,
+            '💼 Sécurité des Wallets',
+            'Un wallet (portefeuille) est l\'endroit où vous stockez vos cryptomonnaies. Il existe différents types avec différents niveaux de sécurité.',
+            [
+              'Hot Wallet (en ligne) : Pratique mais moins sécurisé',
+              'Cold Wallet (hors ligne) : Plus sécurisé, idéal pour de gros montants',
+              'Ne partagez JAMAIS votre phrase de récupération (seed phrase)',
+              'Stockez votre phrase de récupération dans un endroit sûr et secret',
+              'Utilisez des wallets officiels et vérifiés',
+              'Activez l\'authentification à deux facteurs (2FA)',
+              'Vérifiez régulièrement vos transactions',
+            ],
+            '💡 Pour de gros montants, utilisez un hardware wallet (Ledger, Trezor)',
+            Colors.blue,
+            Icons.account_balance_wallet,
+          ),
+          const SizedBox(height: 20),
+          // 2FA
+          _buildSecuritySection(
+            context,
+            '🔐 Authentification à Deux Facteurs (2FA)',
+            'La 2FA ajoute une couche de sécurité supplémentaire à vos comptes en ligne.',
+            [
+              'Activez la 2FA sur tous vos comptes crypto',
+              'Utilisez une application d\'authentification (Google Authenticator, Authy)',
+              'Évitez la 2FA par SMS si possible (moins sécurisé)',
+              'Gardez vos codes de récupération en sécurité',
+              'Ne partagez jamais vos codes 2FA',
+              'Vérifiez que la 2FA est activée après chaque connexion',
+            ],
+            '💡 La 2FA est comme une deuxième serrure sur votre porte : elle rend le vol beaucoup plus difficile !',
+            Colors.green,
+            Icons.lock,
+          ),
+          const SizedBox(height: 20),
+          // Bonnes pratiques générales
+          _buildSecuritySection(
+            context,
+            '✅ Bonnes Pratiques Générales',
+            'Adoptez ces habitudes pour protéger vos cryptomonnaies au quotidien.',
+            [
+              'Utilisez des mots de passe forts et uniques',
+              'Activez les notifications pour vos transactions',
+              'Vérifiez l\'adresse de réception avant chaque envoi',
+              'Ne stockez pas toutes vos cryptos au même endroit',
+              'Faites des sauvegardes régulières de vos wallets',
+              'Mettez à jour régulièrement vos applications',
+              'Éduquez-vous continuellement sur les nouvelles arnaques',
+            ],
+            '💡 La meilleure sécurité est la prévention. Restez informé !',
+            Colors.teal,
+            Icons.check_circle,
+          ),
+          const SizedBox(height: 20),
+          // Signes d'alerte
+          _buildSecuritySection(
+            context,
+            '🚨 Signes d\'Alerte',
+            'Reconnaissez ces signes pour éviter les arnaques.',
+            [
+              'Demande de clés privées ou phrase de récupération',
+              'Offres de "doublement" de vos cryptos',
+              'Pression pour agir rapidement',
+              'Promesses de gains garantis',
+              'Demande de paiement en cryptos pour "débloquer" un prix',
+              'Sites web avec des fautes d\'orthographe',
+              'URLs qui ressemblent mais ne sont pas les vraies',
+            ],
+            '⚠️ En cas de doute, arrêtez tout et vérifiez auprès de sources officielles !',
+            Colors.orange,
+            Icons.error,
+          ),
+          const SizedBox(height: 20),
+          // Ressources
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.blue.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: Colors.blue.withOpacity(0.3),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.library_books, color: Colors.blue[700]),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Ressources Utiles',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.blue[700],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _buildResourceItem(
+                  'Site officiel CoinGecko',
+                  'Pour vérifier les prix et informations',
+                  Icons.verified,
+                ),
+                const SizedBox(height: 12),
+                _buildResourceItem(
+                  'Communautés crypto',
+                  'Reddit, Discord pour poser des questions',
+                  Icons.people,
+                ),
+                const SizedBox(height: 12),
+                _buildResourceItem(
+                  'Applications 2FA recommandées',
+                  'Google Authenticator, Authy, Microsoft Authenticator',
+                  Icons.security,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 40),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSecuritySection(
+    BuildContext context,
+    String title,
+    String description,
+    List<String> tips,
+    String note,
+    Color color,
+    IconData icon,
+  ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Card(
+      elevation: 4,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: color.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: color, size: 28),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: color,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              description,
+              style: TextStyle(
+                fontSize: 14,
+                color: isDark ? Colors.white70 : Colors.grey[800],
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Conseils pratiques :',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ...tips.map((tip) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.check_circle,
+                      size: 20,
+                      color: color,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        tip,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: isDark ? Colors.white70 : Colors.grey[800],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: color.withOpacity(0.3),
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.lightbulb_outline,
+                    size: 20,
+                    color: color,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      note,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: color,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResourceItem(String title, String description, IconData icon) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 20, color: Colors.blue[700]),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blue[700],
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                description,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.blue[900],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAdvancedCoursesPromo(bool isDark, Function(bool)? toggleTheme) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Colors.purple[700]!, Colors.purple[400]!],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.purple.withOpacity(0.3),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.school, size: 40, color: Colors.white),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Cours Avancés',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Accédez à des cours approfondis sur le trading, la DeFi, les NFT et plus encore',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.white.withOpacity(0.9),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Icon(Icons.lock, size: 18, color: Colors.white.withOpacity(0.9)),
+              const SizedBox(width: 6),
+              Text(
+                'Connexion requise',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.white.withOpacity(0.9),
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton.icon(
+            onPressed: () async {
+              final isLoggedIn = await AuthService.isLoggedIn();
+              if (!mounted) return;
+              if (isLoggedIn) {
+                if (toggleTheme != null) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => AdvancedCoursesScreen(
+                        toggleTheme: toggleTheme,
+                      ),
+                    ),
+                  );
+                }
+              } else {
+                if (toggleTheme != null) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => LoginScreen(toggleTheme: toggleTheme!),
+                    ),
+                  );
+                }
+              }
+            },
+            icon: const Icon(Icons.arrow_forward),
+            label: const Text('Accéder aux cours'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: Colors.purple[700],
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
           ),
         ],
@@ -963,6 +1460,461 @@ class _QuizGameState extends State<QuizGame> {
           Text(
             label,
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSecurityTab(bool isDark) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // En-tête
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.red.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: Colors.red.withOpacity(0.3),
+                width: 2,
+              ),
+            ),
+            child: Column(
+              children: [
+                Icon(Icons.security, size: 48, color: Colors.red[700]),
+                const SizedBox(height: 12),
+                Text(
+                  'Sécurité des Cryptomonnaies',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.red[700],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Protégez vos cryptomonnaies avec ces conseils essentiels',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: isDark ? Colors.white70 : Colors.grey[700],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          // Phishing
+          _buildSecuritySection(
+            context,
+            '🛡️ Protection contre le Phishing',
+            'Le phishing est une technique utilisée par les escrocs pour voler vos informations personnelles et vos cryptomonnaies.',
+            [
+              'Vérifiez toujours l\'URL du site web avant de vous connecter',
+              'Ne cliquez jamais sur des liens suspects dans vos emails',
+              'Les vraies plateformes ne vous demanderont JAMAIS vos clés privées',
+              'Méfiez-vous des offres "trop belles pour être vraies"',
+              'Utilisez des signets (favoris) pour accéder aux sites officiels',
+              'Vérifiez l\'adresse email de l\'expéditeur',
+            ],
+            '⚠️ Règle d\'or : Si quelque chose semble suspect, c\'est probablement une arnaque !',
+            Colors.red,
+            Icons.warning,
+          ),
+          const SizedBox(height: 20),
+          // Wallets
+          _buildSecuritySection(
+            context,
+            '💼 Sécurité des Wallets',
+            'Un wallet (portefeuille) est l\'endroit où vous stockez vos cryptomonnaies. Il existe différents types avec différents niveaux de sécurité.',
+            [
+              'Hot Wallet (en ligne) : Pratique mais moins sécurisé',
+              'Cold Wallet (hors ligne) : Plus sécurisé, idéal pour de gros montants',
+              'Ne partagez JAMAIS votre phrase de récupération (seed phrase)',
+              'Stockez votre phrase de récupération dans un endroit sûr et secret',
+              'Utilisez des wallets officiels et vérifiés',
+              'Activez l\'authentification à deux facteurs (2FA)',
+              'Vérifiez régulièrement vos transactions',
+            ],
+            '💡 Pour de gros montants, utilisez un hardware wallet (Ledger, Trezor)',
+            Colors.blue,
+            Icons.account_balance_wallet,
+          ),
+          const SizedBox(height: 20),
+          // 2FA
+          _buildSecuritySection(
+            context,
+            '🔐 Authentification à Deux Facteurs (2FA)',
+            'La 2FA ajoute une couche de sécurité supplémentaire à vos comptes en ligne.',
+            [
+              'Activez la 2FA sur tous vos comptes crypto',
+              'Utilisez une application d\'authentification (Google Authenticator, Authy)',
+              'Évitez la 2FA par SMS si possible (moins sécurisé)',
+              'Gardez vos codes de récupération en sécurité',
+              'Ne partagez jamais vos codes 2FA',
+              'Vérifiez que la 2FA est activée après chaque connexion',
+            ],
+            '💡 La 2FA est comme une deuxième serrure sur votre porte : elle rend le vol beaucoup plus difficile !',
+            Colors.green,
+            Icons.lock,
+          ),
+          const SizedBox(height: 20),
+          // Bonnes pratiques générales
+          _buildSecuritySection(
+            context,
+            '✅ Bonnes Pratiques Générales',
+            'Adoptez ces habitudes pour protéger vos cryptomonnaies au quotidien.',
+            [
+              'Utilisez des mots de passe forts et uniques',
+              'Activez les notifications pour vos transactions',
+              'Vérifiez l\'adresse de réception avant chaque envoi',
+              'Ne stockez pas toutes vos cryptos au même endroit',
+              'Faites des sauvegardes régulières de vos wallets',
+              'Mettez à jour régulièrement vos applications',
+              'Éduquez-vous continuellement sur les nouvelles arnaques',
+            ],
+            '💡 La meilleure sécurité est la prévention. Restez informé !',
+            Colors.teal,
+            Icons.check_circle,
+          ),
+          const SizedBox(height: 20),
+          // Signes d'alerte
+          _buildSecuritySection(
+            context,
+            '🚨 Signes d\'Alerte',
+            'Reconnaissez ces signes pour éviter les arnaques.',
+            [
+              'Demande de clés privées ou phrase de récupération',
+              'Offres de "doublement" de vos cryptos',
+              'Pression pour agir rapidement',
+              'Promesses de gains garantis',
+              'Demande de paiement en cryptos pour "débloquer" un prix',
+              'Sites web avec des fautes d\'orthographe',
+              'URLs qui ressemblent mais ne sont pas les vraies',
+            ],
+            '⚠️ En cas de doute, arrêtez tout et vérifiez auprès de sources officielles !',
+            Colors.orange,
+            Icons.error,
+          ),
+          const SizedBox(height: 20),
+          // Ressources
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.blue.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: Colors.blue.withOpacity(0.3),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.library_books, color: Colors.blue[700]),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Ressources Utiles',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.blue[700],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _buildResourceItem(
+                  'Site officiel CoinGecko',
+                  'Pour vérifier les prix et informations',
+                  Icons.verified,
+                ),
+                const SizedBox(height: 12),
+                _buildResourceItem(
+                  'Communautés crypto',
+                  'Reddit, Discord pour poser des questions',
+                  Icons.people,
+                ),
+                const SizedBox(height: 12),
+                _buildResourceItem(
+                  'Applications 2FA recommandées',
+                  'Google Authenticator, Authy, Microsoft Authenticator',
+                  Icons.security,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 40),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSecuritySection(
+    BuildContext context,
+    String title,
+    String description,
+    List<String> tips,
+    String note,
+    Color color,
+    IconData icon,
+  ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Card(
+      elevation: 4,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: color.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: color, size: 28),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: color,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              description,
+              style: TextStyle(
+                fontSize: 14,
+                color: isDark ? Colors.white70 : Colors.grey[800],
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Conseils pratiques :',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ...tips.map((tip) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.check_circle,
+                      size: 20,
+                      color: color,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        tip,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: isDark ? Colors.white70 : Colors.grey[800],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: color.withOpacity(0.3),
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.lightbulb_outline,
+                    size: 20,
+                    color: color,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      note,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: color,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResourceItem(String title, String description, IconData icon) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 20, color: Colors.blue[700]),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blue[700],
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                description,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.blue[900],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAdvancedCoursesPromo(bool isDark, Function(bool)? toggleTheme) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Colors.purple[700]!, Colors.purple[400]!],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.purple.withOpacity(0.3),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.school, size: 40, color: Colors.white),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Cours Avancés',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Accédez à des cours approfondis sur le trading, la DeFi, les NFT et plus encore',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.white.withOpacity(0.9),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Icon(Icons.lock, size: 18, color: Colors.white.withOpacity(0.9)),
+              const SizedBox(width: 6),
+              Text(
+                'Connexion requise',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.white.withOpacity(0.9),
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton.icon(
+            onPressed: () async {
+              final isLoggedIn = await AuthService.isLoggedIn();
+              if (!mounted) return;
+              if (isLoggedIn) {
+                if (toggleTheme != null) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => AdvancedCoursesScreen(
+                        toggleTheme: toggleTheme,
+                      ),
+                    ),
+                  );
+                }
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Connectez-vous pour accéder aux cours avancés'),
+                    backgroundColor: Colors.orange,
+                  ),
+                );
+              }
+            },
+            icon: const Icon(Icons.arrow_forward),
+            label: const Text('Accéder aux cours'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: Colors.purple[700],
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
           ),
         ],
       ),

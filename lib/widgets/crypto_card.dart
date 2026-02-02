@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/crypto_item.dart' as models;
-import '../main.dart' show CryptoDetailScreen;
+import '../screens/crypto_detail_screen.dart';
 
 class CryptoCardWithPrice extends StatelessWidget {
   final models.CryptoItem crypto;
@@ -56,18 +56,7 @@ class CryptoCardWithPrice extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: crypto.iconColor,
-                child: Text(
-                  crypto.symbol.isNotEmpty ? crypto.symbol[0] : '?',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
+              _buildCryptoAvatar(crypto),
               const SizedBox(width: 12),
               Expanded(
                 flex: 2,
@@ -165,6 +154,71 @@ class CryptoCardWithPrice extends StatelessWidget {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCryptoAvatar(models.CryptoItem crypto) {
+    if (crypto.imageUrl == null || crypto.imageUrl!.isEmpty) {
+      return CircleAvatar(
+        radius: 22,
+        backgroundColor: crypto.iconColor,
+        child: Text(
+          crypto.symbol.isNotEmpty ? crypto.symbol[0] : '?',
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+      );
+    }
+
+    return CircleAvatar(
+      radius: 22,
+      backgroundColor: crypto.iconColor,
+      child: ClipOval(
+        child: Image.network(
+          crypto.imageUrl!,
+          width: 44,
+          height: 44,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return CircleAvatar(
+              radius: 22,
+              backgroundColor: crypto.iconColor,
+              child: Text(
+                crypto.symbol.isNotEmpty ? crypto.symbol[0] : '?',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+            );
+          },
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+            return CircleAvatar(
+              radius: 22,
+              backgroundColor: crypto.iconColor,
+              child: Center(
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    value: loadingProgress.expectedTotalBytes != null
+                        ? loadingProgress.cumulativeBytesLoaded /
+                            loadingProgress.expectedTotalBytes!
+                        : null,
+                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );

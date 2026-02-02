@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 import 'signup_screen.dart';
-import '../app_screens.dart';
+import '../crypto_tracker_page.dart';
 
 class LoginScreen extends StatefulWidget {
   final Function(bool) toggleTheme;
@@ -14,14 +14,14 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
   bool _obscurePassword = true;
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _phoneController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -36,7 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     final success = await AuthService.login(
-      _emailController.text.trim(),
+      _phoneController.text.trim(),
       _passwordController.text,
     );
 
@@ -47,14 +47,14 @@ class _LoginScreenState extends State<LoginScreen> {
     if (success && mounted) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (context) => CryptoTrackerApp(toggleTheme: widget.toggleTheme),
+          builder: (context) => CryptoTrackerPage(toggleTheme: widget.toggleTheme),
         ),
       );
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Email ou mot de passe incorrect'),
+            content: Text('Numéro de téléphone ou mot de passe incorrect'),
             backgroundColor: Colors.red,
           ),
         );
@@ -102,11 +102,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 40),
                 TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: const Icon(Icons.email),
+                    labelText: 'Numéro de téléphone',
+                    prefixIcon: const Icon(Icons.phone),
+                    hintText: '+33 6 12 34 56 78',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -115,10 +116,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Veuillez entrer votre email';
+                      return 'Veuillez entrer votre numéro de téléphone';
                     }
-                    if (!value.contains('@')) {
-                      return 'Email invalide';
+                    // Validation basique du numéro de téléphone
+                    final phoneRegex = RegExp(r'^[+]?[0-9]{10,15}$');
+                    final cleanPhone = value.replaceAll(RegExp(r'[\s\-\(\)]'), '');
+                    if (!phoneRegex.hasMatch(cleanPhone)) {
+                      return 'Numéro de téléphone invalide';
                     }
                     return null;
                   },

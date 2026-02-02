@@ -1,3 +1,3 @@
 // Export file pour éviter les imports circulaires
-export '../main.dart' show CryptoTrackerApp;
+export 'crypto_tracker_page.dart' show CryptoTrackerApp;
 
